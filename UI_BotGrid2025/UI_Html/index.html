@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BotGrid Trading Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #141b2d;
+            --bg-tertiary: #1a2332;
+            --bg-hover: #1f2a3e;
+            --text-primary: #e4e6eb;
+            --text-secondary: #b0b3b8;
+            --accent-green: #00d4aa;
+            --accent-red: #ff4757;
+            --accent-blue: #3742fa;
+            --accent-yellow: #ffa502;
+            --border-color: #2d3748;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 30px;
+            border-radius: 8px;
+        }
+
+        .header h1 {
+            color: var(--accent-green);
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .config-bar {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .config-bar input {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .config-bar input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        /* Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent-green);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2f3ff0;
+            transform: scale(1.05);
+        }
+
+        .btn-success {
+            background: var(--accent-green);
+            color: var(--bg-primary);
+        }
+
+        .btn-success:hover {
+            background: #00b894;
+            transform: scale(1.05);
+        }
+
+        .btn-danger {
+            background: var(--accent-red);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ee3a4c;
+            transform: scale(1.05);
+        }
+
+        .btn-warning {
+            background: var(--accent-yellow);
+            color: var(--bg-primary);
+        }
+
+        .btn-warning:hover {
+            background: #e69400;
+            transform: scale(1.05);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-running {
+            background: rgba(0, 212, 170, 0.2);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        .status-stopped {
+            background: rgba(255, 71, 87, 0.2);
+            color: var(--accent-red);
+            border: 1px solid var(--accent-red);
+        }
+
+        .status-waiting {
+            background: rgba(255, 165, 2, 0.2);
+            color: var(--accent-yellow);
+            border: 1px solid var(--accent-yellow);
+        }
+
+        .status-sold {
+            background: rgba(0, 212, 170, 0.2);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th {
+            background: var(--bg-tertiary);
+            padding: 12px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 13px;
+        }
+
+        table tr:hover {
+            background: var(--bg-hover);
+        }
+
+        /* Price Display */
+        .price-display {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent-green);
+            text-align: center;
+            padding: 20px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .price-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: var(--bg-tertiary);
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-green);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background: rgba(0, 212, 170, 0.2);
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .alert-error {
+            background: rgba(255, 71, 87, 0.2);
+            border: 1px solid var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        .alert-info {
+            background: rgba(55, 66, 250, 0.2);
+            border: 1px solid var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+        }
+
+        .spinner {
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--accent-green);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            overflow: auto;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            margin: 50px auto;
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close {
+            color: var(--text-secondary);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: var(--text-primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-blue);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🚀 BotGrid Trading Dashboard</h1>
+            <div class="config-bar">
+                <input type="text" id="apiUrl" placeholder="API URL (e.g., http://139.180.128.104:5081/)" value="http://139.180.128.104:5081/">
+                <button class="btn btn-primary" onclick="checkDatabase()">Check Database</button>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Bot Control Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Bot Control</h2>
+                    <span id="botStatus" class="status-badge status-stopped">Stopped</span>
+                </div>
+                <div class="form-group">
+                    <label>Config ID</label>
+                    <input type="number" id="configId" value="1" min="1">
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="startBot()">Start Bot</button>
+                    <button class="btn btn-danger" onclick="stopBot()">Stop Bot</button>
+                    <button class="btn btn-primary" onclick="checkBotStatus()">Check Status</button>
+                </div>
+                <div id="botControlAlert"></div>
+            </div>
+
+            <!-- Real-time Price -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Real-time Price</h2>
+                </div>
+                <div class="form-group">
+                    <label>Symbol</label>
+                    <input type="text" id="priceSymbol" placeholder="XRPUSDT" value="XRPUSDT">
+                </div>
+                <div class="price-display">
+                    <div class="price-label">Current Price</div>
+                    <div id="currentPrice">--</div>
+                </div>
+                <button class="btn btn-primary" onclick="getPriceRealtime()">Get Price</button>
+                <button class="btn btn-success" onclick="startPricePolling()">Start Polling</button>
+                <button class="btn btn-danger" onclick="stopPricePolling()">Stop Polling</button>
+            </div>
+
+            <!-- Settings Management -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Settings</h2>
+                    <button class="btn btn-sm btn-primary" onclick="loadAllSettings()">Refresh</button>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-success" onclick="openCreateModal()">Create New</button>
+                    <button class="btn btn-sm btn-primary" onclick="loadAllSettings()">Load All</button>
+                </div>
+                <div id="settingsList" class="table-container" style="margin-top: 15px;">
+                    <div class="loading">Click "Load All" to view settings</div>
+                </div>
+            </div>
+
+            <!-- Orders Dashboard -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Orders</h2>
+                    <button class="btn btn-sm btn-primary" onclick="loadOrders()">Refresh</button>
+                </div>
+                <div class="form-group">
+                    <label>Filter by Setting ID (optional)</label>
+                    <input type="number" id="orderSettingId" placeholder="Leave empty for all orders">
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-primary" onclick="loadOrders()">Load Orders</button>
+                    <button class="btn btn-sm btn-danger" onclick="clearOrdersDisplay()">Clear</button>
+                </div>
+                <div id="ordersList" class="table-container" style="margin-top: 15px;">
+                    <div class="loading">Click "Load Orders" to view</div>
+                </div>
+            </div>
+
+            <!-- Reports -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Spot Report</h2>
+                </div>
+                <div class="form-group">
+                    <label>Config ID</label>
+                    <input type="number" id="reportConfigId" value="1" min="1">
+                </div>
+                <div class="form-group">
+                    <label>Period</label>
+                    <select id="reportPeriod">
+                        <option value="1D">1 Day</option>
+                        <option value="1W">1 Week</option>
+                        <option value="1M" selected>1 Month</option>
+                        <option value="3M">3 Months</option>
+                        <option value="1Y">1 Year</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="getSpotReport()">Generate Report</button>
+                <div id="reportResult" style="margin-top: 15px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create/Edit Setting Modal -->
+    <div id="settingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="card-title" id="modalTitle">Create Setting</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="settingForm">
+                <input type="hidden" id="settingId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Config Version</label>
+                        <input type="number" id="configVersion" value="1" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Symbol</label>
+                        <input type="text" id="symbol" placeholder="BTCUSDT" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>API Key</label>
+                    <input type="text" id="apiKey" required>
+                </div>
+                <div class="form-group">
+                    <label>API Secret</label>
+                    <input type="text" id="apiSecret" required>
+                </div>
+                <div class="form-group">
+                    <label>Discord Hook 1</label>
+                    <input type="text" id="discordHook1">
+                </div>
+                <div class="form-group">
+                    <label>Discord Hook 2</label>
+                    <input type="text" id="discordHook2">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Percent Buy (%)</label>
+                        <input type="number" id="percentBuy" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Percent Sell (%)</label>
+                        <input type="number" id="percentSell" step="0.01" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Buy Amount USD</label>
+                    <input type="number" id="buyAmountUSD" step="0.01">
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-success">Save</button>
+                    <button type="button" class="btn btn-danger" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL_KEY = 'botgrid_api_url';
+        let pricePollingInterval = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedUrl = localStorage.getItem(API_URL_KEY);
+            if (savedUrl) {
+                document.getElementById('apiUrl').value = savedUrl;
+            }
+            checkBotStatus();
+        });
+
+        // Save API URL
+        document.getElementById('apiUrl').addEventListener('change', function() {
+            localStorage.setItem(API_URL_KEY, this.value);
+        });
+
+        function getApiUrl() {
+            return document.getElementById('apiUrl').value || 'http://139.180.128.104:5081/';
+        }
+
+        function showAlert(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                element.innerHTML = '';
+            }, 5000);
+        }
+
+        function isCorsError(error) {
+            return error.message.includes('CORS') || 
+                   error.message.includes('Failed to fetch') ||
+                   error.message.includes('NetworkError') ||
+                   error.message.includes('Access-Control');
+        }
+
+        function handleApiError(error, defaultMessage = 'API request failed') {
+            if (isCorsError(error)) {
+                return {
+                    isCors: true,
+                    message: 'CORS Error: The API server needs to allow cross-origin requests. See console for details.'
+                };
+            }
+            return {
+                isCors: false,
+                message: error.message || defaultMessage
+            };
+        }
+
+        // Database Operations
+        async function checkDatabase() {
+            try {
+                const response = await fetch(`${getApiUrl()}api/SQLite/CheckAndCreateDatabase`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                showAlert('botControlAlert', `Database: ${data.message}`, data.success ? 'success' : 'error');
+                hideCorsWarning();
+            } catch (error) {
+                const errorInfo = handleApiError(error);
+                if (errorInfo.isCors) {
+                    showCorsWarning();
+                    showAlert('botControlAlert', 'CORS Error: Cannot connect to API. See warning banner above.', 'error');
+                } else {
+                    showAlert('botControlAlert', `Error: ${errorInfo.message}`, 'error');
+                }
+            }
+        }
+
+        // Bot Control
+        async function startBot() {
+            const configId = document.getElementById('configId').value;
+            try {
+                const response = await fetch(`${getApiUrl()}api/BotWorker/Start`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ConfigId: parseInt(configId) })
+                });
+                const data = await response.json();
+                showAlert('botControlAlert', data.message || 'Bot started', 'success');
+                hideCorsWarning();
+                checkBotStatus();
+            } catch (error) {
+                const errorInfo = handleApiError(error);
+                if (errorInfo.isCors) {
+                    showCorsWarning();
+                    showAlert('botControlAlert', 'CORS Error: Cannot start bot. API server needs CORS configuration.', 'error');
+                } else {
+                    showAlert('botControlAlert', `Error: ${errorInfo.message}`, 'error');
+                }
+            }
+        }
+
+        async function stopBot() {
+            try {
+                const response = await fetch(`${getApiUrl()}api/BotWorker/Stop`, {
+                    method: 'POST'
+                });
+                showAlert('botControlAlert', 'Bot stopped', 'info');
+                hideCorsWarning();
+                checkBotStatus();
+            } catch (error) {
+                const errorInfo = handleApiError(error);
+                if (errorInfo.isCors) {
+                    showCorsWarning();
+                    showAlert('botControlAlert', 'CORS Error: Cannot stop bot. API server needs CORS configuration.', 'error');
+                } else {
+                    showAlert('botControlAlert', `Error: ${errorInfo.message}`, 'error');
+                }
+            }
+        }
+
+        async function checkBotStatus() {
+            try {
+                const response = await fetch(`${getApiUrl()}api/BotWorker/CheckStatus`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                const statusBadge = document.getElementById('botStatus');
+                if (data.isRunning) {
+                    statusBadge.textContent = 'Running';
+                    statusBadge.className = 'status-badge status-running';
+                } else {
+                    statusBadge.textContent = 'Stopped';
+                    statusBadge.className = 'status-badge status-stopped';
+                }
+                // Hide CORS warning if request succeeds
+                hideCorsWarning();
+            } catch (error) {
+                const errorInfo = handleApiError(error);
+                if (errorInfo.isCors) {
+                    showCorsWarning();
+                    console.error('CORS Error:', error);
+                    console.error('Solution: The backend API needs to add CORS headers. See instructions below.');
+                } else {
+                    console.error('Status check error:', error);
+                }
+            }
+        }
+
+        function showCorsWarning() {
+            let warning = document.getElementById('corsWarning');
+            if (!warning) {
+                warning = document.createElement('div');
+                warning.id = 'corsWarning';
+                warning.className = 'alert alert-error';
+                warning.style.marginBottom = '20px';
+                warning.innerHTML = `
+                    <strong>⚠️ CORS Error Detected</strong><br>
+                    The API server at ${getApiUrl()} is not allowing cross-origin requests from this page.<br>
+                    <strong>Solutions:</strong><br>
+                    1. <strong>Backend Fix (Recommended):</strong> Add CORS middleware to your .NET API:<br>
+                    <code style="background: var(--bg-tertiary); padding: 5px; border-radius: 4px; display: block; margin: 5px 0;">
+                        app.UseCors(builder => builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
+                    </code>
+                    2. <strong>Development:</strong> Use a CORS proxy or serve this HTML from the same origin as the API.<br>
+                    3. <strong>Browser Extension:</strong> Use a CORS browser extension (not recommended for production).
+                    <button onclick="hideCorsWarning()" style="float: right; margin-top: -30px; background: var(--accent-red); color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">✕</button>
+                `;
+                const header = document.querySelector('.header');
+                header.parentNode.insertBefore(warning, header.nextSibling);
+            }
+        }
+
+        function hideCorsWarning() {
+            const warning = document.getElementById('corsWarning');
+            if (warning) {
+                warning.style.display = 'none';
+            }
+        }
+
+        // Price Operations
+        async function getPriceRealtime() {
+            const symbol = document.getElementById('priceSymbol').value;
+            try {
+                const response = await fetch(`${getApiUrl()}api/BotWorker/GetPriceRealtime`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ Symbol: symbol })
+                });
+                const data = await response.json();
+                if (data.price) {
+                    document.getElementById('currentPrice').textContent = `$${parseFloat(data.price).toFixed(4)}`;
+                }
+            } catch (error) {
+                showAlert('botControlAlert', `Error: ${error.message}`, 'error');
+            }
+        }
+
+        function startPricePolling() {
+            if (pricePollingInterval) return;
+            pricePollingInterval = setInterval(getPriceRealtime, 2000);
+            getPriceRealtime();
+        }
+
+        function stopPricePolling() {
+            if (pricePollingInterval) {
+                clearInterval(pricePollingInterval);
+                pricePollingInterval = null;
+            }
+        }
+
+        // Settings Operations
+        async function loadAllSettings() {
+            const container = document.getElementById('settingsList');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div> Loading...</div>';
+            
+            try {
+                const response = await fetch(`${getApiUrl()}api/SQLite/GetAll`);
+                const data = await response.json();
+                
+                if (data.length === 0) {
+                    container.innerHTML = '<div class="alert alert-info">No settings found</div>';
+                    return;
+                }
+
+                let html = '<table><thead><tr><th>ID</th><th>Symbol</th><th>Buy %</th><th>Sell %</th><th>Actions</th></tr></thead><tbody>';
+                data.forEach(setting => {
+                    html += `
+                        <tr>
+                            <td>${setting.id}</td>
+                            <td>${setting.symbol || setting.SYMBOL}</td>
+                            <td>${setting.perceN_BUY || setting.PERCEN_BUY}%</td>
+                            <td>${setting.perceN_SELL || setting.PERCEN_SELL}%</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary" onclick="editSetting(${setting.id})">Edit</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteSetting(${setting.id})">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            } catch (error) {
+                container.innerHTML = `<div class="alert alert-error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function editSetting(id) {
+            try {
+                const response = await fetch(`${getApiUrl()}api/SQLite/GetById?id=${id}`);
+                const data = await response.json();
+                
+                if (!data.success && data.message) {
+                    alert(data.message);
+                    return;
+                }
+
+                const setting = data;
+                document.getElementById('settingId').value = setting.id;
+                document.getElementById('configVersion').value = setting.config_Version || setting.Config_Version || 1;
+                document.getElementById('symbol').value = setting.symbol || setting.SYMBOL || '';
+                document.getElementById('apiKey').value = setting.apI_KEY || setting.API_KEY || '';
+                document.getElementById('apiSecret').value = setting.apI_SECRET || setting.API_SECRET || '';
+                document.getElementById('discordHook1').value = setting.disCord_Hook1 || setting.DisCord_Hook1 || '';
+                document.getElementById('discordHook2').value = setting.disCord_Hook2 || setting.DisCord_Hook2 || '';
+                document.getElementById('percentBuy').value = setting.perceN_BUY || setting.PERCEN_BUY || '';
+                document.getElementById('percentSell').value = setting.perceN_SELL || setting.PERCEN_SELL || '';
+                document.getElementById('buyAmountUSD').value = setting.buyAmountUSD || '';
+                document.getElementById('modalTitle').textContent = 'Edit Setting';
+                document.getElementById('settingModal').style.display = 'block';
+            } catch (error) {
+                alert(`Error: ${error.message}`);
+            }
+        }
+
+        async function deleteSetting(id) {
+            if (!confirm('Are you sure you want to delete this setting?')) return;
+            
+            try {
+                const response = await fetch(`${getApiUrl()}api/SQLite/Delete`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showAlert('botControlAlert', 'Setting deleted successfully', 'success');
+                    loadAllSettings();
+                } else {
+                    showAlert('botControlAlert', data.message || 'Delete failed', 'error');
+                }
+            } catch (error) {
+                showAlert('botControlAlert', `Error: ${error.message}`, 'error');
+            }
+        }
+
+        function openCreateModal() {
+            document.getElementById('settingForm').reset();
+            document.getElementById('settingId').value = '';
+            document.getElementById('modalTitle').textContent = 'Create Setting';
+            document.getElementById('settingModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('settingModal').style.display = 'none';
+        }
+
+        document.getElementById('settingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('settingId').value;
+            const setting = {
+                Config_Version: parseInt(document.getElementById('configVersion').value),
+                API_KEY: document.getElementById('apiKey').value,
+                API_SECRET: document.getElementById('apiSecret').value,
+                DisCord_Hook1: document.getElementById('discordHook1').value,
+                DisCord_Hook2: document.getElementById('discordHook2').value,
+                SYMBOL: document.getElementById('symbol').value,
+                PERCEN_BUY: parseFloat(document.getElementById('percentBuy').value),
+                PERCEN_SELL: parseFloat(document.getElementById('percentSell').value)
+            };
+
+            const buyAmount = document.getElementById('buyAmountUSD').value;
+            if (buyAmount) {
+                setting.buyAmountUSD = parseFloat(buyAmount);
+            }
+
+            try {
+                let url, method;
+                if (id) {
+                    url = `${getApiUrl()}api/SQLite/Update`;
+                    setting.id = parseInt(id);
+                } else {
+                    url = `${getApiUrl()}api/SQLite/CreateSetting`;
+                }
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(setting)
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    showAlert('botControlAlert', id ? 'Setting updated successfully' : 'Setting created successfully', 'success');
+                    closeModal();
+                    loadAllSettings();
+                } else {
+                    showAlert('botControlAlert', data.message || 'Operation failed', 'error');
+                }
+            } catch (error) {
+                showAlert('botControlAlert', `Error: ${error.message}`, 'error');
+            }
+        });
+
+        // Orders Operations
+        async function loadOrders() {
+            const container = document.getElementById('ordersList');
+            const settingId = document.getElementById('orderSettingId').value;
+            container.innerHTML = '<div class="loading"><div class="spinner"></div> Loading...</div>';
+            
+            try {
+                let url, body;
+                if (settingId) {
+                    url = `${getApiUrl()}api/SQLite/GetOrdersBySettingId`;
+                    body = JSON.stringify({ id: parseInt(settingId) });
+                } else {
+                    url = `${getApiUrl()}api/SQLite/GetOrders`;
+                    body = null;
+                }
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: body
+                });
+
+                const data = await response.json();
+                
+                if (!data.success || !data.data || data.data.length === 0) {
+                    container.innerHTML = '<div class="alert alert-info">No orders found</div>';
+                    return;
+                }
+
+                let html = `
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value">${data.count || data.data.length}</div>
+                            <div class="stat-label">Total Orders</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${data.data.filter(o => o.status === 'SOLD').length}</div>
+                            <div class="stat-label">Sold</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${data.data.filter(o => o.status === 'WAITING_SELL').length}</div>
+                            <div class="stat-label">Waiting</div>
+                        </div>
+                    </div>
+                    <table style="margin-top: 15px;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Symbol</th>
+                                <th>Buy Price</th>
+                                <th>Sell Price</th>
+                                <th>Status</th>
+                                <th>Profit/Loss</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                data.data.forEach(order => {
+                    const statusClass = order.status === 'SOLD' ? 'status-sold' : 
+                                       order.status === 'WAITING_SELL' ? 'status-waiting' : 'status-stopped';
+                    const profitLoss = order.profitLoss !== null ? 
+                        (order.profitLoss >= 0 ? `+$${order.profitLoss.toFixed(4)}` : `-$${Math.abs(order.profitLoss).toFixed(4)}`) : 
+                        '--';
+                    const profitClass = order.profitLoss !== null ? 
+                        (order.profitLoss >= 0 ? 'status-sold' : 'status-stopped') : '';
+
+                    html += `
+                        <tr>
+                            <td>${order.id}</td>
+                            <td>${order.symbol}</td>
+                            <td>$${order.priceBuy?.toFixed(4) || '--'}</td>
+                            <td>$${order.priceSellActual?.toFixed(4) || '--'}</td>
+                            <td><span class="status-badge ${statusClass}">${order.status}</span></td>
+                            <td class="${profitClass}">${profitLoss}</td>
+                            <td>${new Date(order.dateBuy).toLocaleString()}</td>
+                            <td>
+                                <button class="btn btn-sm btn-danger" onclick="deleteOrder(${order.id})">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            } catch (error) {
+                container.innerHTML = `<div class="alert alert-error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function deleteOrder(id) {
+            if (!confirm('Are you sure you want to delete this order?')) return;
+            
+            try {
+                const response = await fetch(`${getApiUrl()}api/SQLite/DeleteOrder`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showAlert('botControlAlert', 'Order deleted successfully', 'success');
+                    loadOrders();
+                } else {
+                    showAlert('botControlAlert', data.message || 'Delete failed', 'error');
+                }
+            } catch (error) {
+                showAlert('botControlAlert', `Error: ${error.message}`, 'error');
+            }
+        }
+
+        function clearOrdersDisplay() {
+            document.getElementById('ordersList').innerHTML = '<div class="loading">Click "Load Orders" to view</div>';
+        }
+
+        // Reports
+        async function getSpotReport() {
+            const container = document.getElementById('reportResult');
+            const configId = document.getElementById('reportConfigId').value;
+            const period = document.getElementById('reportPeriod').value;
+            
+            container.innerHTML = '<div class="loading"><div class="spinner"></div> Generating report...</div>';
+            
+            try {
+                const response = await fetch(`${getApiUrl()}api/Binace/GetSpotReport`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        ConfigId: parseInt(configId),
+                        Period: period
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    container.innerHTML = `
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-value">$${data.portfolioValue?.toFixed(2) || '0.00'}</div>
+                                <div class="stat-label">Portfolio Value</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${data.ordersSuccess || 0}</div>
+                                <div class="stat-label">Successful Orders</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${data.ordersWaiting || 0}</div>
+                                <div class="stat-label">Waiting Orders</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${data.period || 'N/A'}</div>
+                                <div class="stat-label">Period</div>
+                            </div>
+                        </div>
+                        ${data.additionalData ? `
+                            <div style="margin-top: 15px; padding: 15px; background: var(--bg-tertiary); border-radius: 6px;">
+                                <strong>Additional Info:</strong><br>
+                                Total Orders: ${data.additionalData.TotalOrders || 'N/A'}<br>
+                                Symbol: ${data.additionalData.Symbol || 'N/A'}
+                            </div>
+                        ` : ''}
+                    `;
+                } else {
+                    container.innerHTML = `<div class="alert alert-error">${data.message || 'Report generation failed'}</div>`;
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="alert alert-error">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Auto-refresh bot status every 5 seconds (silently fails on CORS errors)
+        setInterval(() => {
+            checkBotStatus().catch(() => {
+                // Silently handle errors in auto-refresh to avoid console spam
+            });
+        }, 5000);
+    </script>
+</body>
+</html>
+
